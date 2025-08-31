@@ -1,0 +1,457 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="
+        http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://www.springframework.org/schema/context
+		    https://www.springframework.org/schema/context/spring-context.xsd"
+       xmlns:context="http://www.springframework.org/schema/context"
+>
+  <!-- Instantiation with a Constructor -->
+  <bean id="triangle" class="io.javabrains.springframeworkstarter.ioc.xml.beanfactory.Triangle" >
+    <constructor-arg value="18" />
+  </bean>
+
+  <bean id="triangle-equilateral" class="io.javabrains.springframeworkstarter.ioc.xml.beanfactory.Triangle" >
+    <constructor-arg value="Equilateral" />
+    <constructor-arg value="18" />
+  </bean>
+
+  <!-- Instantiation with Preset property value using the setter -->
+  <bean id="rectangle" class="io.javabrains.springframeworkstarter.ioc.xml.beanfactory.Rectangle">
+    <property name="type" value="Equilateral"/>
+  </bean>
+
+  <!-- Object injection
+  Here we use the constructor pattern, but we also could inject using setter pattern
+  -->
+  <bean id="triangle3" class="io.javabrains.springframeworkstarter.ioc.xml.objectinjection.Triangle">
+    <!-- A ref tag can point to a bean id, name, or alias -->
+    <constructor-arg name="a" ref="pointA" />
+    <constructor-arg name="b" ref="pointB" />
+    <!-- You can restrict ref to point to only bean id by using id -->
+    <constructor-arg name="c" ref="pointC" />
+  </bean>
+
+  <bean id="triangle1" class="io.javabrains.springframeworkstarter.ioc.xml.objectinjection.Triangle1">
+    <property name="type">
+      <!-- idref is used to inject the ID of a bean as String into a property of same type (String)
+       It's not the bean but its reference
+       -->
+      <idref bean="pointA" />
+    </property>
+    <property name="a" ref="pointA" />
+    <property name="b" ref="pointB" />
+    <property name="c" ref="pointC" />
+  </bean>
+
+  <bean id="pointA" class="io.javabrains.springframeworkstarter.ioc.xml.objectinjection.Point">
+    <constructor-arg name="x" value="0" />
+    <constructor-arg name="y" value="20" />
+  </bean>
+  <bean id="pointB" class="io.javabrains.springframeworkstarter.ioc.xml.objectinjection.Point">
+    <constructor-arg name="x" value="-20" />
+    <constructor-arg name="y" value="0" />
+  </bean>
+  <bean id="pointC" class="io.javabrains.springframeworkstarter.ioc.xml.objectinjection.Point">
+    <constructor-arg name="x" value="20" />
+    <constructor-arg name="y" value="0" />
+  </bean>
+
+  <!-- ==== Inner Bean ==== -->
+  <bean id="triangle-innerbean" class="io.javabrains.springframeworkstarter.ioc.xml.innerbean.Triangle">
+    <property name="point1">
+      <bean class="io.javabrains.springframeworkstarter.ioc.xml.innerbean.Triangle.Point">
+        <constructor-arg name="x" value="0" />
+        <constructor-arg name="y" value="20" />
+      </bean>
+    </property>
+    <property name="point2">
+      <bean class="io.javabrains.springframeworkstarter.ioc.xml.innerbean.Triangle.Point">
+        <constructor-arg name="x" value="20" />
+        <constructor-arg name="y" value="0" />
+      </bean>
+    </property>
+    <property name="point3">
+      <bean class="io.javabrains.springframeworkstarter.ioc.xml.innerbean.Triangle.Point">
+        <constructor-arg name="x" value="-20" />
+        <constructor-arg name="y" value="0" />
+      </bean>
+    </property>
+  </bean>
+
+  <!-- ==== Bean alias ==== -->
+  <alias name="triangle-innerbean" alias="triangle-static-innerbean" />
+
+  <!-- ==== Collection injection ==== -->
+  <bean id="triangle-point-collection" class="io.javabrains.springframeworkstarter.ioc.xml.collectionInjection.Triangle">
+    <property name="points">
+      <list>
+        <ref bean="pointAList" />
+        <ref bean="pointBList" />
+        <ref bean="pointCList" />
+      </list>
+    </property>
+  </bean>
+
+  <bean id="pointAList" class="io.javabrains.springframeworkstarter.ioc.xml.collectionInjection.Triangle.Point">
+    <property name="x" value="0" />
+    <property name="y" value="20" />
+  </bean>
+  <bean id="pointBList" class="io.javabrains.springframeworkstarter.ioc.xml.collectionInjection.Triangle.Point">
+    <property name="x" value="-20" />
+    <property name="y" value="0" />
+  </bean>
+  <bean id="pointCList" class="io.javabrains.springframeworkstarter.ioc.xml.collectionInjection.Triangle.Point">
+    <property name="x" value="20" />
+    <property name="y" value="0" />
+  </bean>
+
+  <!-- ========== Autowiring =========== -->
+  <!--
+   Using autowire attributes you can configure the type of autowiring:
+   - byName : Looks for bean id, name, or alias with the same name as properties of the bean class
+   - constructor: Looks for bean type corresponding to the bean class constructor arguments type (Each bean type can be used only once!)
+   - byType: Looks for class with the fully qualified class name corresponding the bean class properties. Inject using setter method
+            !Important!: Each fully qualified class name must be used once! Collection or Triangle class cannot be autowire by type
+   - default
+   - no
+   -->
+  <bean id="form" class="io.javabrains.springframeworkstarter.ioc.xml.autowire.Form" autowire="byType"/>
+  <bean id="triangle-autowire" class="io.javabrains.springframeworkstarter.ioc.xml.autowire.Triangle" autowire="byName">
+
+  </bean>
+  <bean id="rectangle-autowire" class="io.javabrains.springframeworkstarter.ioc.xml.autowire.Rectangle" autowire="byName" />
+
+  <!-- ======= BEAN SCOPE ====== -->
+  <!--
+  ## Bean scopes
+
+  - **Singleton**: Beans are initialize only once per Spring container (default)
+  - **Prototype**: New bean created with every request or reference.
+
+  ### Web-aware Context Bean Scopes
+
+  - Request: New bean per servlet request. Tie the Bean scope to the request
+  - Session: New bean per session. New bean per session. Tie the Bean Scope to seesion.
+  - Global session: New bean per global HTTP session (portlet context)
+  -->
+
+  <bean id="form-bean-scope" class="io.javabrains.springframeworkstarter.ioc.xml.autowire.Form" autowire="byType" scope="singleton"/>
+  <bean id="triangle-bean-scope" class="io.javabrains.springframeworkstarter.ioc.xml.beanscope.Triangle" autowire="byName" scope="prototype">
+
+  </bean>
+
+  <bean id="pointATr" class="io.javabrains.springframeworkstarter.ioc.xml.autowire.Triangle.Point">
+    <property name="x" value="0" />
+    <property name="y" value="20" />
+  </bean>
+  <bean id="pointBTr" class="io.javabrains.springframeworkstarter.ioc.xml.autowire.Triangle.Point">
+    <property name="x" value="-20" />
+    <property name="y" value="0" />
+  </bean>
+  <bean id="pointCTr" class="io.javabrains.springframeworkstarter.ioc.xml.autowire.Triangle.Point">
+    <property name="x" value="20" />
+    <property name="y" value="0" />
+  </bean>
+
+  <!-- ======= ApplicationContextAware, BeanNameAware interfaces ====== -->
+  <bean id="triangle-aware" class="io.javabrains.springframeworkstarter.ioc.xml.applicationcontextaware.Triangle" />
+
+  <bean id="point1-aware" class="io.javabrains.springframeworkstarter.ioc.xml.applicationcontextaware.Triangle.Point">
+    <property name="x" value="20" />
+    <property name="y" value="0" />
+  </bean>
+
+  <bean id="point2-aware" class="io.javabrains.springframeworkstarter.ioc.xml.applicationcontextaware.Triangle.Point">
+    <property name="x" value="0" />
+    <property name="y" value="-20" />
+  </bean>
+
+  <bean id="point3-aware" class="io.javabrains.springframeworkstarter.ioc.xml.applicationcontextaware.Triangle.Point">
+    <property name="x" value="0" />
+    <property name="y" value="20" />
+  </bean>
+
+  <!-- ======= Bean definition inheritance ====== -->
+  <!-- the child bean inherits all the definition from its parent -->
+  <bean id="parenttriangle" class="io.javabrains.springframeworkstarter.ioc.xml.applicationcontextaware.Triangle">
+    <property name="point1" ref="point1-aware" />
+  </bean>
+
+  <bean
+      id="childtriangle"
+      class="io.javabrains.springframeworkstarter.ioc.xml.applicationcontextaware.Triangle"
+      parent="parenttriangle"
+  >
+    <property name="point2" ref="point2-aware" />
+    <property name="point3" ref="point3-aware" />
+  </bean>
+
+  <!-- You can also inherit from a list and add bean to it if necessary -->
+  <bean id="parenttriangle1" class="io.javabrains.springframeworkstarter.ioc.xml.beaninheritance.Triangle">
+    <property name="points" >
+      <list>
+        <ref bean="point1-inheritance" />
+      </list>
+    </property>
+  </bean>
+  <bean
+      id="childtriangle1"
+      class="io.javabrains.springframeworkstarter.ioc.xml.beaninheritance.Triangle"
+      parent="parenttriangle1"
+  >
+    <property name="points" >
+      <list>
+        <ref bean="point2-inheritance" />
+        <ref bean="point3-inheritance" />
+      </list>
+    </property>
+  </bean>
+  <bean id="point1-inheritance" class="io.javabrains.springframeworkstarter.ioc.xml.beaninheritance.Triangle.Point">
+    <property name="x" value="50" />
+    <property name="y" value="0" />
+  </bean>
+
+  <bean id="point2-inheritance" class="io.javabrains.springframeworkstarter.ioc.xml.beaninheritance.Triangle.Point">
+    <property name="x" value="0" />
+    <property name="y" value="-50" />
+  </bean>
+
+  <bean id="point3-inheritance" class="io.javabrains.springframeworkstarter.ioc.xml.beaninheritance.Triangle.Point">
+    <property name="x" value="0" />
+    <property name="y" value="50" />
+  </bean>
+  <!-- ======= Bean Lifecycle ====== -->
+  <bean id="triangle-bean-lifecycle" class="io.javabrains.springframeworkstarter.ioc.xml.beanlifecycle.Triangle">
+    <property name="points">
+      <list>
+        <ref bean="point1-bean-lifecyle" />
+        <ref bean="point2-bean-lifecyle" />
+        <ref bean="point3-bean-lifecyle" />
+      </list>
+    </property>
+  </bean>
+  <bean id="point1-bean-lifecyle" class="io.javabrains.springframeworkstarter.ioc.xml.beanlifecycle.Triangle.Point">
+    <property name="x" value="50" />
+    <property name="y" value="0" />
+  </bean>
+
+  <bean id="point2-bean-lifecyle" class="io.javabrains.springframeworkstarter.ioc.xml.beanlifecycle.Triangle.Point">
+    <property name="x" value="0" />
+    <property name="y" value="-50" />
+  </bean>
+
+  <bean id="point3-bean-lifecyle" class="io.javabrains.springframeworkstarter.ioc.xml.beanlifecycle.Triangle.Point">
+    <property name="x" value="0" />
+    <property name="y" value="50" />
+  </bean>
+
+  <!-- Instead of binding our bean with Spring, you can configure some hooks
+    - init method
+    - destroy method
+    - lazy-method
+  -->
+  <bean
+      id="triangle1-bean-lifecycle"
+      class="io.javabrains.springframeworkstarter.ioc.xml.beanlifecycle.Triangle1"
+      init-method="myInit"
+      destroy-method="cleanup"
+  >
+    <property name="points">
+      <list>
+        <ref bean="point11-bean-lifecyle" />
+        <ref bean="point22-bean-lifecyle" />
+        <ref bean="point33-bean-lifecyle" />
+      </list>
+    </property>
+  </bean>
+  <bean id="point11-bean-lifecyle" class="io.javabrains.springframeworkstarter.ioc.xml.beanlifecycle.Triangle1.Point">
+    <property name="x" value="${pointA.X}" />
+    <property name="y" value="${pointA.Y}" />
+  </bean>
+
+  <bean id="point22-bean-lifecyle" class="io.javabrains.springframeworkstarter.ioc.xml.beanlifecycle.Triangle1.Point">
+    <property name="x" value="0" />
+    <property name="y" value="-50" />
+  </bean>
+
+  <bean id="point33-bean-lifecyle" class="io.javabrains.springframeworkstarter.ioc.xml.beanlifecycle.Triangle1.Point">
+    <property name="x" value="0" />
+    <property name="y" value="50" />
+  </bean>
+  <!-- ========================== Bean Post Processor =================================================== -->
+  <!-- We don't need to define an id, as no other class will reference it -->
+  <!-- Uncomment to see usage
+  <bean class="io.javabrains.springframeworkstarter.ioc.postprocessor.DisplayNameBeanPostProcessor" />
+  -->
+
+  <!-- ================== BeanFactory Post Processor =================================================
+  In order for the bean factory post processor to work, the post processor
+  -->
+  <!-- Uncomment to see usage
+  <bean class="io.javabrains.springframeworkstarter.ioc.xml.beanfactorypostprocessor.MyBeanFactoryPostProcessor" />
+  -->
+
+  <!-- ======= Properties placeholder bean factory post processor ====== -->
+  <bean
+      id="triangle-bean-factory-post-processor"
+      class="io.javabrains.springframeworkstarter.ioc.xml.beanfactorypostprocessor.Triangle"
+  >
+    <property name="points">
+      <list>
+        <ref bean="point1-bean-factory-post-processor" />
+        <ref bean="point2-bean-factory-post-processor" />
+        <ref bean="point3-bean-factory-post-processor" />
+      </list>
+    </property>
+  </bean>
+  <bean id="point1-bean-factory-post-processor" class="io.javabrains.springframeworkstarter.ioc.xml.beanfactorypostprocessor.Triangle.Point">
+    <!-- Here we need to tell Spring to process properties placeholder -->
+    <property name="x" value="${pointA.X}" />
+    <property name="y" value="${pointA.Y}" />
+  </bean>
+
+  <bean id="point2-bean-factory-post-processor" class="io.javabrains.springframeworkstarter.ioc.xml.beanfactorypostprocessor.Triangle.Point">
+    <property name="x" value="0" />
+    <property name="y" value="-50" />
+  </bean>
+
+  <bean id="point3-bean-factory-post-processor" class="io.javabrains.springframeworkstarter.ioc.xml.beanfactorypostprocessor.Triangle.Point">
+    <property name="x" value="0" />
+    <property name="y" value="50" />
+  </bean>
+
+  <!-- Here we register a BeanFactory post processor which provides properties where properties placeholder are.
+  It looks up for properties and substitute it with their placeholders
+  -->
+  <bean class="org.springframework.context.support.PropertySourcesPlaceholderConfigurer" >
+    <property name="locations" value="pointsConfig.properties" />
+  </bean>
+
+  <!-- ======= Interface oriented programming ======= -->
+  <bean id="triangle-interface-oriented" class="io.javabrains.springframeworkstarter.ioc.interfaceorientedprogramming.Triangle">
+    <property name="points">
+      <list>
+        <ref bean="point1-interface-oriented" />
+        <ref bean="point2-interface-oriented" />
+        <ref bean="point3-interface-oriented" />
+      </list>
+    </property>
+  </bean>
+
+  <bean id="circle-interface-oriented" class="io.javabrains.springframeworkstarter.ioc.interfaceorientedprogramming.Circle">
+    <property name="center" ref="centercircle-interface-oriented" />
+  </bean>
+
+  <bean id="point1-interface-oriented" class="io.javabrains.springframeworkstarter.ioc.interfaceorientedprogramming.Triangle.Point">
+    <!-- Here we need to tell Spring to process properties placeholder -->
+    <property name="x" value="${pointA.X}" />
+    <property name="y" value="${pointA.Y}" />
+  </bean>
+
+  <bean id="point2-interface-oriented" class="io.javabrains.springframeworkstarter.ioc.interfaceorientedprogramming.Triangle.Point">
+    <property name="x" value="0" />
+    <property name="y" value="-50" />
+  </bean>
+
+  <bean id="point3-interface-oriented" class="io.javabrains.springframeworkstarter.ioc.interfaceorientedprogramming.Triangle.Point">
+    <property name="x" value="0" />
+    <property name="y" value="50" />
+  </bean>
+
+  <bean id="centercircle-interface-oriented" class="io.javabrains.springframeworkstarter.ioc.interfaceorientedprogramming.Circle.Point">
+    <property name="x" value="0" />
+    <property name="y" value="50" />
+  </bean>
+
+
+  <!-- ========================================= Annotations  ============================================================= -->
+  <!-- @Required annotation is deprecated since 5.1, in favor of constructor injection for required properties -->
+  <bean id="circle-annotation" class="io.javabrains.springframeworkstarter.ioc.annotations.requiredbean.Circle">
+    <constructor-arg ref="point-center-annotation" />
+  </bean>
+  <bean id="point-center-annotation" class="io.javabrains.springframeworkstarter.ioc.annotations.requiredbean.Point">
+    <property name="x" value="30" />
+    <property name="y" value="0" />
+  </bean>
+
+
+
+  <!-- ======= Annotations : @Autowired ======= -->
+  <!-- Enable AutowiredAnnotationPostProcessor -->
+
+  <bean class="org.springframework.beans.factory.annotation.AutowiredAnnotationBeanPostProcessor" />
+
+  <!-- Here we don't specify constructor arg bean, Spring will autowire using bean with the same name as the property -->
+  <!-- Uncomment to see usage
+  <bean id="circle-autowired" class="io.javabrains.springframeworkstarter.ioc.annotations.autowired.Circle">
+
+  </bean>
+  <bean id="center" class="io.javabrains.springframeworkstarter.ioc.annotations.autowired.Point" >
+    <property name="x" value="1000" />
+    <property name="y" value="1000" />
+  </bean>
+  -->
+
+  <!-- Here we use a qualifier to indicate that the Circle bean "circle1" is related to "point1-autowired" Point bean
+  Using qualifier tag in xml context and @Qualifier on the Circle bean autowired property
+  -->
+  <bean id="circle1-autowired" class="io.javabrains.springframeworkstarter.ioc.annotations.autowired.Circle">
+
+  </bean>
+  <bean id="point1-autowired" class="io.javabrains.springframeworkstarter.ioc.annotations.autowired.Point" >
+    <qualifier value="circleRelated" />
+    <property name="x" value="999" />
+    <property name="y" value="999" />
+  </bean>
+
+  <!-- ======= Automatic loading of annotation post processor
+  Here, Spring will loads all annotation post processor for us
+  We can use annotation in our code and Spring load the annotation post processor corresponding to our annotation
+  ======= -->
+  <context:annotation-config />
+
+  <!-- ======= JSR-250 Common Annotations ======= -->
+  <!-- The package jakarta.annotation-api must be installed
+
+  -->
+  <bean id="circle-jsr-250" class="io.javabrains.springframeworkstarter.ioc.annotations.jsr250.Circle">
+    <property name="radius" value="20" />
+  </bean>
+  <bean id="center-jsr-250" class="io.javabrains.springframeworkstarter.common.Point">
+    <property name="x" value="22" />
+    <property name="y" value="22" />
+  </bean>
+
+
+  <!-- ======= Spring Stereotypes: @Component, @Service,   ======= -->
+  <!-- In order to Spring to find your component classes (beans) inside your code, you must tell him to scan package -->
+  <context:component-scan base-package="io.javabrains.springframeworkstarter" />
+
+
+  <!-- ======= i18n : Internationalization  ======= -->
+  <!--
+  Spring provides a bean which helps us retrieve the messages in properties files
+  !IMPORTANT!: the bean ID MUST be "messageSource"
+  -->
+  <bean id="messageSource" class="org.springframework.context.support.ResourceBundleMessageSource" >
+    <property name="basenames">
+      <!-- Must define a list of all messages files location -->
+      <list>
+        <value>i18n.my_messages</value>
+      </list>
+    </property>
+  </bean>
+
+  <!-- ======= DAO Factory ======= -->
+
+
+  <!-- ======= DAO Factory ======= -->
+
+
+  <!-- ======= Managers ======= -->
+
+  <!-- ======= Manager Factory ======= -->
+</beans>    
